@@ -1,0 +1,20 @@
+[project]
+name = "Facial-Emotion-Detection"
+version = "0.1.0"
+description = "Default template for PDM package"
+authors = [
+    {name = "",email = ""},
+]
+dependencies = ["ultralytics>=8.3.226", "opencv-python>=4.12.0.88", "pillow>=12.0.0", "flask>=3.1.2", "torch>=2.0.0", "torchvision>=0.15.0", "tensorflow>=2.21.0", "librosa>=0.11.0", "scikit-learn>=1.7.2", "soundfile>=0.13.1", "tf-keras>=2.21.0"]
+requires-python = "==3.10.*"
+readme = "README.md"
+license = {text = "MIT"}
+
+
+[tool.pdm]
+distribution = false
+
+[[tool.pdm.source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true

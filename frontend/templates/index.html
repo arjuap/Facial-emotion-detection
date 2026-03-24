@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facial Emotion Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="creator-name">WELCOME</div>
+            <h1>🎭 Facial Emotion Detection</h1>
+            <p>Upload an image or use your webcam to detect facial emotions using YOLO11</p>
+        </header>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" id="uploadModeBtn">📤 Upload Image</button>
+            <button class="mode-btn" id="webcamModeBtn">📷 Use Webcam</button>
+            <button class="mode-btn" id="speechModeBtn">🎙️ Speech Emotion</button>
+        </div>
+
+        <div class="upload-section" id="uploadMode">
+            <div class="upload-box" id="uploadBox">
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                <div class="upload-content">
+                    <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                    <h3>Click to upload or drag and drop</h3>
+                    <p>PNG, JPG, JPEG, GIF, BMP, WEBP (Max 16MB)</p>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="analyzeBtn" disabled>
+                <span>🔍 Analyze Emotion</span>
+            </button>
+        </div>
+
+        <div class="webcam-section" id="webcamMode" style="display: none;">
+            <div class="webcam-container">
+                <video id="webcamVideo" autoplay playsinline></video>
+                <canvas id="webcamCanvas" style="display: none;"></canvas>
+            </div>
+            <div class="webcam-controls">
+                <button class="btn btn-primary" id="startWebcamBtn">
+                    <span>📹 Start Camera</span>
+                </button>
+                <button class="btn btn-success" id="captureBtn" style="display: none;">
+                    <span>📸 Capture & Analyze</span>
+                </button>
+                <button class="btn btn-secondary" id="stopWebcamBtn" style="display: none;">
+                    <span>⏹️ Stop Camera</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Speech Emotion Section -->
+        <div class="speech-section" id="speechMode" style="display: none;">
+            <div class="speech-tabs">
+                <button class="speech-tab-btn active" id="recordTabBtn">🎙️ Record</button>
+                <button class="speech-tab-btn" id="uploadAudioTabBtn">📂 Upload Audio</button>
+            </div>
+
+            <!-- Record sub-panel -->
+            <div id="recordPanel">
+                <div class="record-container">
+                    <div class="record-indicator" id="recordIndicator" style="display: none;">
+                        <span class="record-dot"></span> Recording...
+                        <span id="recordTimer">0s</span>
+                    </div>
+                    <div class="speech-controls">
+                        <button class="btn btn-danger" id="startRecordBtn">
+                            <span>🎙️ Start Recording</span>
+                        </button>
+                        <button class="btn btn-secondary" id="stopRecordBtn" style="display: none;">
+                            <span>⏹️ Stop &amp; Analyze</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Audio sub-panel -->
+            <div id="uploadAudioPanel" style="display: none;">
+                <div class="upload-box" id="audioUploadBox">
+                    <input type="file" id="audioFileInput" accept=".wav,.mp3,.ogg,.webm" hidden>
+                    <div class="upload-content">
+                        <div class="audio-icon">🎵</div>
+                        <h3>Click to upload or drag and drop</h3>
+                        <p>WAV, MP3, OGG, WEBM audio files</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="analyzeAudioBtn" disabled>
+                    <span>🔍 Analyze Speech</span>
+                </button>
+            </div>
+
+            <!-- Speech loading -->
+            <div class="loading" id="speechLoading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing speech emotion...</p>
+            </div>
+
+            <!-- Speech result -->
+            <div class="speech-result" id="speechResult" style="display: none;">
+                <h3>🎯 Speech Emotion Result</h3>
+                <div class="speech-result-card">
+                    <div class="speech-emotion-display">
+                        <span class="speech-emotion-emoji" id="speechEmoji"></span>
+                        <span class="speech-emotion-label" id="speechEmotionLabel"></span>
+                    </div>
+                    <div class="speech-meta">
+                        <span class="speech-gender-badge" id="speechGenderBadge"></span>
+                        <span class="speech-confidence-badge" id="speechConfidenceBadge"></span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" id="resetSpeechBtn">
+                    <span>↻ Try Again</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="preview-section" id="previewSection" style="display: none;">
+            <h2>Preview</h2>
+            <img id="previewImage" src="" alt="Preview">
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing emotions...</p>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h2>Results</h2>
+            <div class="results-grid">
+                <div class="result-card">
+                    <h3>Original Image</h3>
+                    <img id="originalImage" src="" alt="Original">
+                </div>
+                <div class="result-card">
+                    <h3>Detection Results</h3>
+                    <img id="resultImage" src="" alt="Result">
+                </div>
+            </div>
+
+            <div class="detections-list" id="detectionsList"></div>
+
+            <button class="btn btn-secondary" id="resetBtn">
+                <span>↻ Upload Another Image</span>
+            </button>
+        </div>
+
+        <footer>
+            <p>Powered by YOLO11 | Made with ❤️</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+
